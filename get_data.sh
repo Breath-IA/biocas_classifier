@@ -23,7 +23,7 @@ fi
 
 DATA_DIR_ARG="./data/raw_data"
 DATA_OUT_DIR_ARG="./data/processed"
-CONFIG_ARG="config/pipeline.yaml"
+CONFIG_ARG="workflow/config/pipeline.yaml"
 
 
 # pull dataset

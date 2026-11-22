@@ -15,8 +15,15 @@ Uso:
 
 Luego: python data_config.py --dataset icbhi   (actualiza workflow/config/pipeline.yaml)
 
---split-file: ICBHI_challenge_train_test.txt (cols: stem \t train|test). Si no se
-encuentra, se descarga; si no se puede, se usa una partición agrupada por paciente 60/40.
+Partición: SIEMPRE la oficial del reto (539 grabaciones / 79 pacientes en train, 381 / 49 en test; 4142 y 2756
+ciclos), la misma que usa el estado del arte. El archivo `icbhi_official_split.txt` (stem<TAB>train|test) viene
+versionado junto a este script, así no depende de la web del reto (su certificado está vencido). Se puede
+pasar otro con --split-file. Si falta o no cubre todas las grabaciones, el script FALLA (no hay partición
+alternativa silenciosa); solo con --allow-grouped se usa una partición 60/40 agrupada por paciente, que NO es
+comparable con la literatura.
+
+Nota: la partición oficial deja 2 pacientes (156 y 218) con grabaciones en train y en test. Se mantiene tal cual
+porque es la del benchmark.
 """
 from __future__ import annotations
 
@@ -34,7 +41,9 @@ from pathlib import Path
 
 BASE_URL  = "https://bhichallenge.med.auth.gr/sites/default/files/ICBHI_final_database"
 ZIP_URL   = f"{BASE_URL}/ICBHI_final_database.zip"
-SPLIT_URL = f"{BASE_URL}/ICBHI_challenge_train_test.txt"
+BUNDLED_SPLIT = Path(__file__).resolve().parent / "icbhi_official_split.txt"
+# Cifras de la partición oficial (paper de Patch-Mix, Bae et al. 2023): sirven para validar lo que se genera
+OFFICIAL_RECORDINGS = {"train": 539, "test": 381}
 
 
 def download(url: str, dst: Path) -> bool:
@@ -92,7 +101,10 @@ def grouped_split(stems: list[str], test_frac: float = 0.4, seed: int = 42) -> d
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--src", type=Path, default=None, help="carpeta o .zip ya descargado")
-    ap.add_argument("--split-file", type=Path, default=None, help="ICBHI_challenge_train_test.txt")
+    ap.add_argument("--split-file", type=Path, default=None,
+                    help="archivo stem<TAB>train|test (default: icbhi_official_split.txt junto al script)")
+    ap.add_argument("--allow-grouped", action="store_true",
+                    help="si no hay partición oficial, usar 60/40 agrupada por paciente (NO comparable con la literatura)")
     ap.add_argument("--out", type=Path, default=Path("./data/icbhi/raw_data"))
     ap.add_argument("--work", type=Path, default=Path("./data/icbhi/_download"),
                     help="carpeta temporal para zip/descomprimido")
@@ -110,21 +122,21 @@ def main() -> None:
         raise SystemExit(f"No se encontraron pares .wav/.txt bajo {root}")
 
     # ── Partición oficial ────────────────────────────────────────────────
-    split_file = args.split_file or next(iter(root.rglob("ICBHI_challenge_train_test.txt")), None)
-    if split_file is None:
-        split_file = args.work / "ICBHI_challenge_train_test.txt"
-        if not split_file.exists() and not download(SPLIT_URL, split_file):
-            split_file = None
-    if split_file is not None:
+    split_file = args.split_file or next(iter(root.rglob("ICBHI_challenge_train_test.txt")), None) or BUNDLED_SPLIT
+    official = split_file.is_file()
+    if official:
         split = read_split(split_file)
         missing = [s for s in stems if s not in split]
         if missing:
-            print(f"⚠ {len(missing)} grabaciones sin partición oficial (se omiten): {missing[:3]}…")
-            stems = [s for s in stems if s in split]
+            raise SystemExit(f"✗ {len(missing)} grabaciones no están en {split_file}: {missing[:3]}…\n"
+                             "  La partición no cubre el dataset; no se genera una parcial.")
         print(f"Partición oficial: {split_file}")
-    else:
-        print("⚠ Sin archivo de partición oficial → partición 60/40 agrupada por paciente")
+    elif args.allow_grouped:
+        print("⚠ Sin archivo de partición oficial → partición 60/40 agrupada por paciente (NO comparable con la literatura)")
         split = grouped_split(stems)
+    else:
+        raise SystemExit(f"✗ No existe el archivo de partición oficial ({split_file}).\n"
+                         "  Restáuralo del repo, pasa --split-file, o usa --allow-grouped (no comparable con la literatura).")
 
     # ── Verificar que no se compartan pacientes entre train y test ───────
     p_train = {patient_of(s) for s in stems if split[s] == "train"}
@@ -132,12 +144,17 @@ def main() -> None:
     shared  = p_train & p_test
     if shared:
         print(f"⚠ {len(shared)} pacientes aparecen en train Y test: {sorted(shared)[:10]}")
-        print("  Para una partición sin fuga usa: grouped_split (borra --split-file y reintenta).")
+        if official:
+            print("  Es una propiedad conocida de la partición oficial; se mantiene tal cual (es la del benchmark).")
+        else:
+            print("  Revisa la partición: la agrupada por paciente no debería compartir pacientes.")
     else:
         print("✓ Ningún paciente compartido entre train y test")
 
     # ── Copiar / enlazar ─────────────────────────────────────────────────
     counts = {"train": 0, "test": 0}
+    for sub in ("train", "test"):                      # carpetas generadas: se rehacen para no mezclar particiones
+        shutil.rmtree(args.out / sub, ignore_errors=True)
     for sub in ("train", "test"):
         (args.out / sub / "wav").mkdir(parents=True, exist_ok=True)
         (args.out / sub / "txt").mkdir(parents=True, exist_ok=True)
@@ -161,6 +178,8 @@ def main() -> None:
         shutil.copy2(diag, args.out / diag.name)
 
     total = sum(counts.values())
+    if official and counts != OFFICIAL_RECORDINGS:
+        raise SystemExit(f"✗ La partición no coincide con la oficial: {counts} vs {OFFICIAL_RECORDINGS}")
     print(f"✓ train={counts['train']} ({counts['train']/max(total,1):.0%})  "
           f"test={counts['test']} ({counts['test']/max(total,1):.0%})  → {args.out.resolve()}")
 

@@ -14,6 +14,7 @@ import logging
 import os
 import numpy as np
 
+import hydra_compat  # noqa: F401  (parche Hydra + Python 3.14)
 import hydra
 from omegaconf import DictConfig, OmegaConf
 

@@ -2,3 +2,8 @@ CLAUDE_respiratory_icbhi.md
 data
 breath_venv
 **/__pycache__/
+# salidas de entrenamiento
+workflow/runs/
+workflow/outputs/
+workflow/multirun/
+workflow/wandb/
