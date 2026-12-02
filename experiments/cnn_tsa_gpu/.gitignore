@@ -1,0 +1,6 @@
+cache/*
+runs/*
+masks/*
+weights/*
+__pycache__/
+!.gitkeep

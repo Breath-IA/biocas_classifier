@@ -1,0 +1,8 @@
+numpy
+pandas
+scipy
+scikit-learn
+soundfile
+matplotlib
+kagglehub
+# torch: install the CUDA build for your driver from https://pytorch.org/get-started/locally/ (torch >= 2.1)
