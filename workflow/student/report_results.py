@@ -40,6 +40,26 @@ EXPS = [
 ]
 
 
+# nombre -> (modelo base, preentrenamiento, etiquetas con las que se entrena)
+BASE = {
+    "st_ctl": ("MobileNetV3-Large (torchvision)", "ImageNet", "etiqueta dura"),
+    "st_kd": ("MobileNetV3-Large (torchvision)", "ImageNet", "etiqueta dura + KD de 1 profesor"),
+    "at_ctl": ("MobileNetV3-Large (EfficientAT mn10)", "AudioSet", "etiqueta dura"),
+    "at_kd": ("MobileNetV3-Large (EfficientAT mn10)", "AudioSet", "etiqueta dura + KD de 1 profesor"),
+    "at_ens_mean5": ("MobileNetV3-Large (EfficientAT mn10)", "AudioSet", "soft labels: media de 5 profesores"),
+    "at_ens_rand15": ("MobileNetV3-Large (EfficientAT mn10)", "AudioSet", "soft labels: rand15"),
+    "at_r15_w05": ("MobileNetV3-Large (EfficientAT mn10)", "AudioSet", "rand15 + peso de clase 0.5"),
+    "at_r15_w10": ("MobileNetV3-Large (EfficientAT mn10)", "AudioSet", "rand15 + peso de clase 1.0"),
+    "at_r15_bin": ("MobileNetV3-Large (EfficientAT mn10), 2 clases", "AudioSet", "rand15 agrupado en N / anormal"),
+    "at_r15_attr1": ("MobileNetV3-Large (EfficientAT mn10)", "AudioSet", "rand15 + pérdida de atributos"),
+    "at_r15_attr1_w05": ("MobileNetV3-Large (EfficientAT mn10)", "AudioSet", "rand15 + atributos + peso 0.5"),
+    "at_r15_scratch": ("MobileNetV3-Large (EfficientAT mn10)", "ninguno (pesos aleatorios)", "soft labels: rand15"),
+    "at_r15_mn04": ("MobileNetV3 ancho 0.4 (EfficientAT mn04)", "AudioSet", "soft labels: rand15"),
+    "st_r15_mbv3": ("MobileNetV3-Large (torchvision)", "ImageNet", "soft labels: rand15"),
+    "st_r15_eb0": ("EfficientNet-B0 (torchvision)", "ImageNet", "soft labels: rand15"),
+}
+
+
 def load(name):
     return [json.load(open(f)) for f in sorted((RUNS / name).glob("s*/test_metrics.json"))]
 
@@ -124,7 +144,7 @@ def main():
         rec, prec, f1 = prf(cm)
         accs = [np.trace(np.array(r["confusion"])) / np.sum(r["confusion"]) for r in R]
         f1s = [prf(r["confusion"])[2].mean() for r in R]
-        rows.append(dict(g=g, n=n, desc=desc, k=len(R), params=R[0]["params"] / 1e6, sc=sc, se=se, sp=sp, acc=accs, f1=f1s,
+        rows.append(dict(g=g, n=n, desc=desc, k=len(R), params=R[0]["params"] / 1e6, params_exact=int(R[0]["params"]), sc=sc, se=se, sp=sp, acc=accs, f1=f1s,
                          bs=[x[2] for x in b], bse=[x[0] for x in b], bsp=[x[1] for x in b], binary=binary, cm=cm, rec=rec, prec=prec, f1c=f1))
         (figsb if binary else figs4).append((n, desc, cm))
     # --- tabla resumen
@@ -133,10 +153,11 @@ def main():
            "3 semillas por experimento, última época, test evaluado una sola vez. `Score = (Se + Sp) / 2`; media ± desviación entre semillas.",
            "Los experimentos están descritos en `README_destilacion.md`.", "",
            "## Resumen", "",
-           "| Grupo | Experimento | Params (M) | Score | Se | Sp | Acc | F1 macro | N vs anormal (score) | Se / Sp (N vs anormal) |",
-           "|---|---|---|---|---|---|---|---|---|---|"]
+           "| Grupo | Experimento | Modelo base | Preentrenamiento | Etiquetas de entrenamiento | Parámetros | Score | Se | Sp | Acc | F1 macro | N vs anormal (score) | Se / Sp (N vs anormal) |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        md.append(f"| {r['g']} | `{r['n']}` — {r['desc']} | {r['params']:.2f} | **{pm(r['sc'])}** | {pm(r['se'])} | {pm(r['sp'])} | "
+        mb_, pre_, lab_ = BASE[r["n"]]
+        md.append(f"| {r['g']} | `{r['n']}` | {mb_} | {pre_} | {lab_} | {r['params_exact']:,} ({r['params']:.2f} M) | **{pm(r['sc'])}** | {pm(r['se'])} | {pm(r['sp'])} | "
                   f"{pm(r['acc'])} | {pm(r['f1'])} | {pm(r['bs'])} | {pm(r['bse'])} / {pm(r['bsp'])} |")
     md += ["", "*Binario: en `at_r15_bin` el score, Se y Sp ya son los de N vs anormal; la F1 macro y la Acc son de 2 clases, no comparables con las de 4.*", ""]
     # --- detalle por experimento

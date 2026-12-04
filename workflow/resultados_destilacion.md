@@ -5,23 +5,23 @@ Los experimentos están descritos en `README_destilacion.md`.
 
 ## Resumen
 
-| Grupo | Experimento | Params (M) | Score | Se | Sp | Acc | F1 macro | N vs anormal (score) | Se / Sp (N vs anormal) |
-|---|---|---|---|---|---|---|---|---|---|
-| kd1 | `st_ctl` — MobileNetV3-L ImageNet, sin KD | 4.21 | **56.2 ± 1.1** | 42.4 ± 0.8 | 70.0 ± 3.1 | 58.2 ± 1.4 | 44.8 ± 0.5 | 64.9 ± 1.0 | 59.8 ± 1.9 / 70.0 ± 3.1 |
-| kd1 | `st_kd` — MobileNetV3-L ImageNet, KD de 1 profesor | 4.21 | **58.7 ± 0.4** | 41.1 ± 2.8 | 76.4 ± 2.1 | 61.3 ± 0.3 | 47.4 ± 1.0 | 66.3 ± 0.8 | 56.2 ± 3.3 / 76.4 ± 2.1 |
-| kd2 | `at_ctl` — MobileNetV3-L AudioSet, sin KD | 4.21 | **56.1 ± 0.7** | 35.3 ± 1.4 | 76.9 ± 0.5 | 59.2 ± 0.7 | 43.5 ± 1.4 | 64.7 ± 0.5 | 52.4 ± 0.8 / 76.9 ± 0.5 |
-| kd2 | `at_kd` — MobileNetV3-L AudioSet, KD de 1 profesor | 4.21 | **59.5 ± 1.2** | 36.1 ± 2.8 | 82.9 ± 0.9 | 62.9 ± 1.0 | 46.6 ± 1.7 | 66.6 ± 1.3 | 50.2 ± 3.1 / 82.9 ± 0.9 |
-| kd3 | `at_ens_mean5` — AudioSet, soft labels: media de 5 profesores | 4.21 | **59.6 ± 0.8** | 35.6 ± 1.9 | 83.5 ± 0.5 | 63.1 ± 0.6 | 44.9 ± 1.4 | 66.1 ± 0.4 | 48.8 ± 1.2 / 83.5 ± 0.5 |
-| kd3 | `at_ens_rand15` — AudioSet, soft labels: 1 profesor al azar de 15 (mejor receta) | 4.21 | **61.5 ± 0.1** | 38.1 ± 0.2 | 84.9 ± 0.3 | 64.9 ± 0.1 | 45.9 ± 0.2 | 67.4 ± 0.5 | 50.0 ± 0.9 / 84.9 ± 0.3 |
-| kd4 | `at_r15_w05` — rand15 + peso de clase 0.5 | 4.21 | **61.1 ± 0.5** | 38.6 ± 1.2 | 83.6 ± 0.4 | 64.4 ± 0.4 | 46.3 ± 1.1 | 67.4 ± 0.4 | 51.1 ± 1.1 / 83.6 ± 0.4 |
-| kd4 | `at_r15_w10` — rand15 + peso de clase 1.0 | 4.21 | **61.1 ± 0.5** | 40.2 ± 1.4 | 81.9 ± 0.6 | 64.1 ± 0.4 | 47.0 ± 0.7 | 67.5 ± 0.4 | 53.2 ± 0.8 / 81.9 ± 0.6 |
-| kd4 | `at_r15_bin` — rand15, estudiante binario N vs anormal | 4.20 | **67.4 ± 0.3** | 56.7 ± 1.6 | 78.0 ± 1.1 | 68.9 ± 0.2 | 67.6 ± 0.3 | 67.4 ± 0.3 | 56.7 ± 1.6 / 78.0 ± 1.1 |
-| kd5 | `at_r15_attr1` — rand15 + perdida de atributos (crackle/wheeze) | 4.21 | **61.4 ± 0.2** | 37.5 ± 0.8 | 85.3 ± 0.4 | 64.9 ± 0.2 | 45.6 ± 1.2 | 67.3 ± 0.5 | 49.3 ± 1.3 / 85.3 ± 0.4 |
-| kd5 | `at_r15_attr1_w05` — rand15 + perdida de atributos + peso 0.5 | 4.21 | **61.5 ± 0.4** | 37.3 ± 0.5 | 85.6 ± 0.2 | 65.0 ± 0.3 | 45.8 ± 0.7 | 67.5 ± 0.7 | 49.3 ± 1.4 / 85.6 ± 0.2 |
-| kd6 | `at_r15_scratch` — rand15, MobileNetV3 AudioSet SIN preentrenar | 4.21 | **45.5 ± 0.9** | 32.6 ± 0.3 | 58.5 ± 1.7 | 47.4 ± 1.0 | 34.6 ± 1.1 | 54.1 ± 1.4 | 49.8 ± 1.4 / 58.5 ± 1.7 |
-| kd6 | `at_r15_mn04` — rand15, MobileNetV3 AudioSet ancho 0.4 (0.72 M) | 0.72 | **59.3 ± 1.1** | 41.4 ± 0.8 | 77.3 ± 3.0 | 61.9 ± 1.4 | 44.7 ± 1.5 | 65.7 ± 0.8 | 54.2 ± 1.3 / 77.3 ± 3.0 |
-| kd6 | `st_r15_mbv3` — rand15, MobileNetV3-L ImageNet | 4.21 | **59.9 ± 0.3** | 40.6 ± 1.9 | 79.1 ± 1.3 | 62.7 ± 0.1 | 45.2 ± 1.7 | 66.5 ± 0.4 | 53.9 ± 2.1 / 79.1 ± 1.3 |
-| kd6 | `st_r15_eb0` — rand15, EfficientNet-B0 ImageNet | 4.01 | **62.1 ± 0.3** | 39.4 ± 0.8 | 84.9 ± 1.4 | 65.5 ± 0.4 | 47.3 ± 0.8 | 68.2 ± 0.5 | 51.5 ± 1.1 / 84.9 ± 1.4 |
+| Grupo | Experimento | Modelo base | Preentrenamiento | Etiquetas de entrenamiento | Parámetros | Score | Se | Sp | Acc | F1 macro | N vs anormal (score) | Se / Sp (N vs anormal) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| kd1 | `st_ctl` | MobileNetV3-Large (torchvision) | ImageNet | etiqueta dura | 4,206,868 (4.21 M) | **56.2 ± 1.1** | 42.4 ± 0.8 | 70.0 ± 3.1 | 58.2 ± 1.4 | 44.8 ± 0.5 | 64.9 ± 1.0 | 59.8 ± 1.9 / 70.0 ± 3.1 |
+| kd1 | `st_kd` | MobileNetV3-Large (torchvision) | ImageNet | etiqueta dura + KD de 1 profesor | 4,206,868 (4.21 M) | **58.7 ± 0.4** | 41.1 ± 2.8 | 76.4 ± 2.1 | 61.3 ± 0.3 | 47.4 ± 1.0 | 66.3 ± 0.8 | 56.2 ± 3.3 / 76.4 ± 2.1 |
+| kd2 | `at_ctl` | MobileNetV3-Large (EfficientAT mn10) | AudioSet | etiqueta dura | 4,206,868 (4.21 M) | **56.1 ± 0.7** | 35.3 ± 1.4 | 76.9 ± 0.5 | 59.2 ± 0.7 | 43.5 ± 1.4 | 64.7 ± 0.5 | 52.4 ± 0.8 / 76.9 ± 0.5 |
+| kd2 | `at_kd` | MobileNetV3-Large (EfficientAT mn10) | AudioSet | etiqueta dura + KD de 1 profesor | 4,206,868 (4.21 M) | **59.5 ± 1.2** | 36.1 ± 2.8 | 82.9 ± 0.9 | 62.9 ± 1.0 | 46.6 ± 1.7 | 66.6 ± 1.3 | 50.2 ± 3.1 / 82.9 ± 0.9 |
+| kd3 | `at_ens_mean5` | MobileNetV3-Large (EfficientAT mn10) | AudioSet | soft labels: media de 5 profesores | 4,206,868 (4.21 M) | **59.6 ± 0.8** | 35.6 ± 1.9 | 83.5 ± 0.5 | 63.1 ± 0.6 | 44.9 ± 1.4 | 66.1 ± 0.4 | 48.8 ± 1.2 / 83.5 ± 0.5 |
+| kd3 | `at_ens_rand15` | MobileNetV3-Large (EfficientAT mn10) | AudioSet | soft labels: rand15 | 4,206,868 (4.21 M) | **61.5 ± 0.1** | 38.1 ± 0.2 | 84.9 ± 0.3 | 64.9 ± 0.1 | 45.9 ± 0.2 | 67.4 ± 0.5 | 50.0 ± 0.9 / 84.9 ± 0.3 |
+| kd4 | `at_r15_w05` | MobileNetV3-Large (EfficientAT mn10) | AudioSet | rand15 + peso de clase 0.5 | 4,206,868 (4.21 M) | **61.1 ± 0.5** | 38.6 ± 1.2 | 83.6 ± 0.4 | 64.4 ± 0.4 | 46.3 ± 1.1 | 67.4 ± 0.4 | 51.1 ± 1.1 / 83.6 ± 0.4 |
+| kd4 | `at_r15_w10` | MobileNetV3-Large (EfficientAT mn10) | AudioSet | rand15 + peso de clase 1.0 | 4,206,868 (4.21 M) | **61.1 ± 0.5** | 40.2 ± 1.4 | 81.9 ± 0.6 | 64.1 ± 0.4 | 47.0 ± 0.7 | 67.5 ± 0.4 | 53.2 ± 0.8 / 81.9 ± 0.6 |
+| kd4 | `at_r15_bin` | MobileNetV3-Large (EfficientAT mn10), 2 clases | AudioSet | rand15 agrupado en N / anormal | 4,204,306 (4.20 M) | **67.4 ± 0.3** | 56.7 ± 1.6 | 78.0 ± 1.1 | 68.9 ± 0.2 | 67.6 ± 0.3 | 67.4 ± 0.3 | 56.7 ± 1.6 / 78.0 ± 1.1 |
+| kd5 | `at_r15_attr1` | MobileNetV3-Large (EfficientAT mn10) | AudioSet | rand15 + pérdida de atributos | 4,206,868 (4.21 M) | **61.4 ± 0.2** | 37.5 ± 0.8 | 85.3 ± 0.4 | 64.9 ± 0.2 | 45.6 ± 1.2 | 67.3 ± 0.5 | 49.3 ± 1.3 / 85.3 ± 0.4 |
+| kd5 | `at_r15_attr1_w05` | MobileNetV3-Large (EfficientAT mn10) | AudioSet | rand15 + atributos + peso 0.5 | 4,206,868 (4.21 M) | **61.5 ± 0.4** | 37.3 ± 0.5 | 85.6 ± 0.2 | 65.0 ± 0.3 | 45.8 ± 0.7 | 67.5 ± 0.7 | 49.3 ± 1.4 / 85.6 ± 0.2 |
+| kd6 | `at_r15_scratch` | MobileNetV3-Large (EfficientAT mn10) | ninguno (pesos aleatorios) | soft labels: rand15 | 4,206,868 (4.21 M) | **45.5 ± 0.9** | 32.6 ± 0.3 | 58.5 ± 1.7 | 47.4 ± 1.0 | 34.6 ± 1.1 | 54.1 ± 1.4 | 49.8 ± 1.4 / 58.5 ± 1.7 |
+| kd6 | `at_r15_mn04` | MobileNetV3 ancho 0.4 (EfficientAT mn04) | AudioSet | soft labels: rand15 | 715,300 (0.72 M) | **59.3 ± 1.1** | 41.4 ± 0.8 | 77.3 ± 3.0 | 61.9 ± 1.4 | 44.7 ± 1.5 | 65.7 ± 0.8 | 54.2 ± 1.3 / 77.3 ± 3.0 |
+| kd6 | `st_r15_mbv3` | MobileNetV3-Large (torchvision) | ImageNet | soft labels: rand15 | 4,206,868 (4.21 M) | **59.9 ± 0.3** | 40.6 ± 1.9 | 79.1 ± 1.3 | 62.7 ± 0.1 | 45.2 ± 1.7 | 66.5 ± 0.4 | 53.9 ± 2.1 / 79.1 ± 1.3 |
+| kd6 | `st_r15_eb0` | EfficientNet-B0 (torchvision) | ImageNet | soft labels: rand15 | 4,012,096 (4.01 M) | **62.1 ± 0.3** | 39.4 ± 0.8 | 84.9 ± 1.4 | 65.5 ± 0.4 | 47.3 ± 0.8 | 68.2 ± 0.5 | 51.5 ± 1.1 / 84.9 ± 1.4 |
 
 *Binario: en `at_r15_bin` el score, Se y Sp ya son los de N vs anormal; la F1 macro y la Acc son de 2 clases, no comparables con las de 4.*
 
